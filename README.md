@@ -1,103 +1,126 @@
-<h1 align="center">Welcome to django-startproject 👋</h1>
+<h1 align="center">defna.org</h1>
 <p>
-  <a href="https://github.com/jefftriplett/django-startproject/actions" target="_blank">
-    <img alt="CI" src="https://github.com/jefftriplett/django-startproject/workflows/CI/badge.svg" />
+  <a href="https://github.com/DEFNA/defna.org/actions" target="_blank">
+    <img alt="CI" src="https://github.com/DEFNA/defna.org/workflows/CI/badge.svg" />
   </a>
 </p>
 
-> Django startproject template with batteries
+> The website for the Django Events Foundation North America (DEFNA).
 
 > [!NOTE]
-> **Modern Django Development Stack** 🚀
->
-> This is a production-ready Django project template featuring the latest Python 3.13, Django 5.2, and modern tooling including **uv** for blazing-fast dependency management, **Docker Compose** for containerization, and **Justfile** for streamlined commands. Perfect for starting new projects or learning best practices with batteries included!
+> DEFNA is the 501(c)(3) non-profit that supports Django events in North America,
+> including DjangoCon US. This is the content management site for events, blog
+> posts, board members, grants, and sponsorships.
 
-## :triangular_flag_on_post: Core Features
+## :triangular_flag_on_post: Core Stack
 
-- Django 5.2
-- Python 3.13
-- Docker Compose (I prefer Orbstack)
-- Justfile recipes
-- Postgres auto updates
-- uv support
-- pre-commit support via prek
+- Django 6.1
+- Python 3.14 (Docker base image `ghcr.io/astral-sh/uv:python3.14-trixie-slim`)
+- PostgreSQL (`pgautoupgrade`, auto major-version upgrades)
+- Tailwind CSS 4.x (via `django-tailwind-cli`, no npm)
+- Docker Compose for local development
+- Justfile recipes for common tasks
+- uv for dependency management
+- pre-commit (run via prek)
 
 ## :triangular_flag_on_post: Django Features
 
+- django-allauth (GitHub social login)
+- django.contrib.redirects (old-URL redirects)
+- django-markdownx (Markdown editing for blog posts)
+- django-q2 (async task worker)
+- django-health-check (`/health/`)
+- django-browser-reload
 - django-click
 - django-prodserver[gunicorn]
 - environs[django]
-- psycopg[binary]
-- whitenoise
+- whitenoise (static file serving)
 
-## :shirt: Linting/auto-formatting
+## :shirt: Linting / auto-formatting
 
-- pre-commit (using prek)
-  - Standard hooks (check-added-large-files, check-json, check-toml, check-yaml, etc.)
-  - ruff (linting and formatting)
-  - pyupgrade (Python 3.13+)
-  - django-upgrade (Django 5.0+)
-  - djhtml (Django template formatting)
-  - djade (Django 5.2 compatibility)
-  - blacken-docs (format code in documentation)
+Pre-commit hooks handle all formatting:
 
-### :green_heart: CI
+- Standard hooks (check-added-large-files, check-json, check-toml, check-yaml, etc.)
+- ruff (linting and formatting)
+- pyupgrade (Python 3.13+)
+- django-upgrade (Django 5.0+)
+- djade (Django template linting)
+- djhtml / djcss / djjs (Django template formatting)
+- rustywind (Tailwind CSS class ordering)
 
+### :green_heart: Testing
+
+- pytest / pytest-django
 - django-test-plus
 - model-bakery
-- pytest
-- pytest-django
 
-### 🏠 [Homepage](https://github.com/jefftriplett/django-startproject)
+## :wrench: Getting Started
 
-## :wrench: Install
+You'll need [Docker](https://www.docker.com/) (the author prefers
+[OrbStack](https://orbstack.dev/)), [just](https://github.com/casey/just), and
+[uv](https://github.com/astral-sh/uv).
 
 ```shell
-$ uv run --with=django django-admin startproject \
-    --extension=ini,py,toml,yaml,yml \
-    --template=https://github.com/jefftriplett/django-startproject/archive/main.zip \
-    example_project
+# Clone the repository
+$ git clone https://github.com/DEFNA/defna.org.git
+$ cd defna.org
 
-$ cd example_project
-
+# One-time setup: copies .env-dist to .env, locks deps, builds containers
 $ just bootstrap
+
+# Apply database migrations
+$ just migrate
+
+# Create a Django superuser
+$ just manage createsuperuser
+
+# Run the site on http://localhost:8000/
+$ just up
 ```
 
-## :rocket: Usage
+Configuration is read from environment variables (see `.env-dist` for defaults).
+GitHub social login requires `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+## :rocket: Common Commands
 
 ```shell
-# Bootstrap our project
+# Bootstrap the project (one-time)
 $ just bootstrap
 
-# Build our Docker Image
+# Build the Docker containers
 $ just build
 
-# Run Migrations
-$ just manage migrate
-
-# Create a Superuser in Django
-$ just manage createsuperuser
+# Run migrations / create migrations
+$ just migrate
+$ just makemigrations
 
 # Run Django on http://localhost:8000/
 $ just up
 
-# Run Django in background mode
+# Run in detached/background mode
 $ just start
 
-# Stop all running containers
+# Stop running containers
 $ just down
 
-# Open a bash shell/console
+# Open a bash console in the utility container
 $ just console
 
-# Run Tests
+# Run any Django management command
+$ just manage <command>
+
+# Run the test suite
 $ just test
 
-# Lint the project / run pre-commit by hand
+# Run a specific test
+$ just test config/tests/test_version_txt.py
+
+# Run pre-commit / lint the whole project
 $ just lint
 
-# Lock dependencies with uv
-$ just lock
+# Back up / restore the database
+$ just pg_dump [file]
+$ just pg_restore [file]
 ```
 
 ## `just` Commands
@@ -119,48 +142,53 @@ Available recipes:
     bootstrap *ARGS           # Initialize project with dependencies and environment
     build *ARGS               # Build Docker containers with optional args
     console                   # Open interactive bash console in utility container
+    console-db                # Open interactive bash console in database container
     down *ARGS                # Stop and remove containers, networks
     lint *ARGS                # Run pre-commit hooks on all files
     lint-autoupdate *ARGS     # Update pre-commit hooks to latest versions
     lock *ARGS                # Lock dependencies with uv
     logs *ARGS                # Show logs from containers
+    makemigrations *ARGS      # Create Django database migration files
     manage *ARGS              # Run Django management commands
+    migrate *ARGS             # Apply Django database migrations
     pg_dump file='db.dump'    # Dump database to file
     pg_restore file='db.dump' # Restore database dump from file
+    pull *ARGS                # Pull Docker images
     restart *ARGS             # Restart containers
     run *ARGS                 # Run command in utility container
     start *ARGS="--detach"    # Start services in detached mode by default
-    stop *ARGS                # Stop services (alias for down)
+    stop *ARGS                # Stop services
     tail                      # Show and follow logs
     test *ARGS                # Run pytest with arguments
     up *ARGS                  # Start containers
+    update                    # Update dependencies and pre-commit hooks
     upgrade                   # Upgrade dependencies and lock
+    watch *ARGS               # Watch for file changes and rebuild Docker services
 ```
 <!-- [[[end]]] -->
 
-## Author
+## :whale: Docker Services
 
-👤 **Jeff Triplett**
+- **db** — PostgreSQL (`pgautoupgrade:17-alpine`)
+- **web** — Django dev server (port 8000)
+- **worker** — Django-Q2 async task worker
+- **tailwind** — Tailwind CSS watcher
+- **utility** — one-off management commands
 
-* Website: https://jefftriplett.com
-* Micro Blog: https://micro.webology.dev
-* Mastodon: [@webology@mastodon.social](https://mastodon.social/@webology)
-* Xwitter: [@webology](https://twitter.com/webology)
-* GitHub: [@jefftriplett](https://github.com/jefftriplett)
-* Hire me: [revsys](https://www.revsys.com)
+## CI/CD
 
-## 🌟 Community Projects
+GitHub Actions runs the test suite on every PR and push. On `main`, the version
+is auto-bumped (CalVer, `YYYY.MM.INC1`) with bumpver and force-pushed to the
+`production` branch, which Coolify deploys.
 
-* [Django News Newsletter](https://django-news.com)
-* [Django News Jobs](https://jobs.django-news.com)
-* [Django Packages](https://djangopackages.org)
-* [DjangoCon US](https://djangocon.us)
-* [Awesome Django](https://awesomedjango.org)
+The running version is served as plain text at
+[`/version.txt`](https://defna.org/version.txt).
 
 ## 🤝 Contributing
 
-Contributions, issues and feature requests are welcome!<br />Feel free to check [issues page](https://github.com/jefftriplett/django-startproject/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the
+[issues page](https://github.com/DEFNA/defna.org/issues).
 
-## Show your support
+## 📝 License
 
-Give a ⭐️ if this project helped you!
+See [LICENSE](LICENSE).

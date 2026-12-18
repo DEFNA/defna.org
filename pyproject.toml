@@ -3,7 +3,7 @@ name = "dev_defna_org"
 version = "2026.7.1"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "blessed",
     "django-allauth>=65.16.1",
@@ -14,7 +14,7 @@ dependencies = [
     "django-prodserver[gunicorn]",
     "django-q2",
     "django-tailwind-cli",
-    "django<6.0",
+    "django>=6.1,<6.2",
     "environs[django]",
     "pillow",
     "psycopg[binary]",
@@ -50,7 +50,7 @@ package = false
 ]
 
 [tool.black]
-target-version = ["py313"]
+target-version = ["py314"]
 
 [tool.coverage.run]
 omit = [
@@ -90,7 +90,7 @@ exclude = [
 ]
 # Same as Black.
 line-length = 120
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 # Allow unused variables when underscore-prefixed.

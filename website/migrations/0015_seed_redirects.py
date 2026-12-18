@@ -1,3 +1,4 @@
+from django.contrib.sites.management import create_default_site
 from django.db import migrations
 
 # Old URL path → new URL path
@@ -87,6 +88,10 @@ REDIRECTS = [
 def seed_redirects(apps, schema_editor):
     Site = apps.get_model("sites", "Site")
     Redirect = apps.get_model("redirects", "Redirect")
+
+    # On a fresh database the default Site is normally created by the sites
+    # app's post_migrate handler, which hasn't run yet at this point.
+    create_default_site(None, verbosity=0, using=schema_editor.connection.alias, apps=apps)
 
     site = Site.objects.get_current()
 

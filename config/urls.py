@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 from django.views.static import serve
 
 from config import __version__
+from config.views import version_txt
 from health_check.views import HealthCheckView
 from website.sitemaps import SITEMAPS
 
@@ -32,6 +33,7 @@ urlpatterns = [
         ),
     ),
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="django.contrib.sitemaps.views.sitemap"),
+    path("version.txt", version_txt),
     path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
 ]
 
